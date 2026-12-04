@@ -13,6 +13,7 @@ import re
 import pydub
 from logging.handlers import RotatingFileHandler
 from module_loader import ModuleManager
+import i18n
 from pathlib import Path
 from piper import PiperVoice
 from dtmf import detect_dtmf
@@ -278,7 +279,7 @@ class RepeaterConfig:
             '9': "----.", '0': "-----"
         }
         
-        # Greek hour names (hardcoded)
+        # Greek hour names. Kept for third-party modules that may still use it.
         self.GREEK_HOUR_NAMES = {
             1: "μία",
             2: "δύο",
@@ -374,6 +375,10 @@ class RepeaterConfig:
     def _create_default_config(self, config_file):
         """Create a default config.ini file"""
         default_config = configparser.ConfigParser()
+        
+        default_config['General'] = {
+            'language': 'el'
+        }
         
         default_config['Audio'] = {
             'channels': '1',
@@ -489,6 +494,9 @@ class HamRepeater:
         self.input_stream = None
         self.output_stream = None
         self._setup_audio_streams()
+        
+        # Load translations (locales/*.json)
+        i18n.init()
         
         # Initialize Piper voice
         self.piper_voice = None
@@ -875,6 +883,7 @@ class HamRepeater:
             if os.path.exists(self.config.PIPER_MODEL_PATH):
                 self.piper_voice = PiperVoice.load(self.config.PIPER_MODEL_PATH)
                 logger.info(f"Piper voice loaded: {self.config.PIPER_MODEL_PATH}")
+                i18n.get_translator().check_voice(self.config.PIPER_MODEL_PATH)
             else:
                 logger.warning(f"Piper model not found: {self.config.PIPER_MODEL_PATH}")
                 logger.warning("Download the Greek model with 'python -m piper.download_voices el_GR-joy-medium' and put it in models/")
@@ -937,21 +946,15 @@ class HamRepeater:
         return result if result else [text]
 
     def _phoneticize_callsign(self, callsign):
-        """Convert a callsign to its phonetic spelling using the PHONETIC_MAP."""
+        """Convert a callsign to its spoken phonetic spelling (locale file, "phonetic")."""
         text = str(callsign).strip()
         if not text or text.isdigit():
             return text
         if not re.search(r"[A-Za-z]", text):
             return text
 
-        # Create a reverse mapping for phonetic to letter
-        reverse = {v.lower(): k for k, v in self.config.PHONETIC_MAP.items()}
-
         # Phoneticize callsign, preserving non-alphabetic characters
-        return " ".join(
-            reverse.get(ch.lower(), ch) if ch.isalpha() else ch
-            for ch in text.upper()
-        )
+        return i18n.get_translator().phoneticize(text)
 
     def speak_with_piper(self, text):
         """TTS using Piper"""
@@ -1204,7 +1207,8 @@ class HamRepeater:
                 logger.warning(f"Command rate limit exceeded {self.config.MAX_COMMANDS}/{self.config.COMMAND_WINDOW}s")
                 while self.talking:
                     time.sleep(0.5)
-                self.speak_with_piper(f"Παρακαλώ περιμένετε {int(round((self.command_times[0] + self.config.COMMAND_WINDOW) - now))} δευτερόλεπτα.")
+                wait_seconds = int(round((self.command_times[0] + self.config.COMMAND_WINDOW) - now))
+                self.speak_with_piper(i18n.t("repeater.rate_limit", count=wait_seconds))
                 return False
 
             self.command_times.append(now)
@@ -1604,39 +1608,7 @@ class HamRepeater:
                                 try:
                                     from datetime import datetime
 
-                                    GREEK_MONTHS = {
-                                        "January": "Ιανουαρίου",
-                                        "February": "Φεβρουαρίου",
-                                        "March": "Μαρτίου",
-                                        "April": "Απριλίου",
-                                        "May": "Μαΐου",
-                                        "June": "Ιουνίου",
-                                        "July": "Ιουλίου",
-                                        "August": "Αυγούστου",
-                                        "September": "Σεπτεμβρίου",
-                                        "October": "Οκτωβρίου",
-                                        "November": "Νοεμβρίου",
-                                        "December": "Δεκεμβρίου"
-                                    }
-
-                                    now = datetime.now()
-                                    hour = now.hour % 12
-                                    minute = now.minute
-                                    day = now.day
-                                    month_en = now.strftime("%B")
-                                    month_gr = GREEK_MONTHS.get(month_en, month_en)
-                                    year = now.year
-
-                                    hour_word = self.config.GREEK_HOUR_NAMES.get(hour, str(hour))
-                                    minute_word = f"{minute}" if minute != 0 else "ακριβώς"
-
-                                    if minute != 0:
-                                        time_phrase = f"{hour_word} και {minute_word}"
-                                    else:
-                                        time_phrase = f"{hour_word} ακριβώς"
-
-                                    date_phrase = f"Σήμερα είναι {day} {month_gr} του {year}."
-                                    full_phrase = f"Η ώρα είναι {time_phrase}. {date_phrase}"
+                                    full_phrase = i18n.get_translator().spoken_time_and_date(datetime.now())
 
                                     logger.info(f"Speaking time and date: {full_phrase}")
 

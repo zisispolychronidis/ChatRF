@@ -22,6 +22,7 @@ from faster_whisper import WhisperModel
 from contextlib import contextmanager
 from piper import PiperVoice
 from ai_tool_manager import AIToolManager
+import i18n
 # Detect platform
 IS_UNIX = platform.system() != 'Windows'
 
@@ -985,6 +986,7 @@ class HamRadioAI:
         self.pyaudio_instance = None
         self.typing_sound = TypingSound(self.config)
         self.context = ConversationContext(self.config)
+        i18n.init()
         self._initialize_models()
         self.piper_voice = None
         self._load_piper_voice()
@@ -1269,7 +1271,7 @@ class HamRadioAI:
             
             segments, info = self.whisper_model.transcribe(
                 audio_file, 
-                language="el"  # Greek language
+                language=i18n.get_translator().whisper_language()  # from [General] language
             )
 
             if info.duration < 2.0:
@@ -1330,19 +1332,19 @@ class HamRadioAI:
                 except requests.Timeout:
                     timeout_used = self.ollama_client.get_dynamic_timeout(self.config.OLLAMA_MODEL_NAME)
                     logger.error(f"LLM request timed out after {timeout_used}s")
-                    fallback_msg = "Συγγνώμη, μου πήρε πολύ χρόνο να απαντήσω. Παρακαλώ δοκιμάστε ξανά."
+                    fallback_msg = i18n.t("aimode.timeout")
                     self.context.add_message("assistant", fallback_msg)
                     return fallback_msg
 
                 except requests.ConnectionError:
                     logger.error(f"Cannot connect to Ollama server at {self.config.get_ollama_base_url()}")
-                    fallback_msg = "Συγγνώμη, δεν μπορώ να συνδεθώ με τον διακομιστή. Επικοινωνήστε με τον διαχειριστή."
+                    fallback_msg = i18n.t("aimode.connection_error")
                     self.context.add_message("assistant", fallback_msg)
                     return fallback_msg
 
                 except requests.RequestException as e:
                     logger.error(f"Error communicating with Ollama: {e}")
-                    fallback_msg = "Συγγνώμη, παρουσιάστηκε σφάλμα κατά την επικοινωνία με τον διακομιστή."
+                    fallback_msg = i18n.t("aimode.request_error")
                     self.context.add_message("assistant", fallback_msg)
                     return fallback_msg
 
@@ -1376,7 +1378,7 @@ class HamRadioAI:
             if ai_text is None:
                 # Exhausted tool rounds without a final answer
                 logger.warning("LLM did not produce a final answer within tool round limit")
-                ai_text = "Συγγνώμη, δεν μπόρεσα να ολοκληρώσω την απάντηση."
+                ai_text = i18n.t("aimode.incomplete")
 
             if ai_text:
                 logger.info(f"AI Response: {ai_text}")
@@ -1431,6 +1433,7 @@ class HamRadioAI:
             if os.path.exists(self.config.PIPER_MODEL_PATH):
                 self.piper_voice = PiperVoice.load(self.config.PIPER_MODEL_PATH)
                 logger.info(f"Piper voice loaded: {self.config.PIPER_MODEL_PATH}")
+                i18n.get_translator().check_voice(self.config.PIPER_MODEL_PATH)
             else:
                 logger.warning(f"Piper model not found: {self.config.PIPER_MODEL_PATH}")
                 logger.warning("Download the Greek model with 'python -m piper.download_voices el_GR-joy-medium' and put it in models/")
@@ -1493,21 +1496,15 @@ class HamRadioAI:
         return result if result else [text]
 
     def _phoneticize_callsign(self, callsign):
-            """Convert a callsign to its phonetic spelling using the PHONETIC_MAP."""
+            """Convert a callsign to its spoken phonetic spelling (locale file, "phonetic")."""
             text = str(callsign).strip()
             if not text or text.isdigit():
                 return text
             if not re.search(r"[A-Za-z]", text):
                 return text
     
-            # Create a reverse mapping for phonetic to letter
-            reverse = {v.lower(): k for k, v in self.config.PHONETIC_MAP.items()}
-    
             # Phoneticize callsign, preserving non-alphabetic characters
-            return " ".join(
-                reverse.get(ch.lower(), ch) if ch.isalpha() else ch
-                for ch in text.upper()
-            )
+            return i18n.get_translator().phoneticize(text)
         
     def speak_text(self, text):
         """Convert text to speech using Piper with sentence splitting"""
@@ -1579,7 +1576,7 @@ class HamRadioAI:
             if command in text_lower:
                 self.context.clear_context()
                 logger.info("Context cleared by user command")
-                return "Το ιστορικό της συζήτησης έχει σβηστεί. Μπορούμε να ξεκινήσουμε μια νέα συζήτηση."
+                return i18n.t("aimode.context_cleared")
         
         # Check for context status commands
         status_commands = [
@@ -1591,11 +1588,11 @@ class HamRadioAI:
             if command in text_lower:
                 summary = self.context.get_context_summary()
                 if len(self.context.messages) == 0:
-                    return "Δεν έχουμε ιστορικό συζήτησης ακόμα. Αυτό είναι το πρώτο μας μήνυμα."
+                    return i18n.t("aimode.context_empty")
                 else:
                     user_msgs = len([m for m in self.context.messages if m['role'] == 'user'])
                     ai_msgs = len([m for m in self.context.messages if m['role'] == 'assistant'])
-                    return f"Έχουμε ανταλλάξει {user_msgs} μηνύματα από εσένα και {ai_msgs} απαντήσεις από εμένα σε αυτή τη συζήτηση."
+                    return i18n.t("aimode.context_status", user_msgs=user_msgs, ai_msgs=ai_msgs)
         
         return None  # No special command found
     

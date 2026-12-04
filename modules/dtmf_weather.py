@@ -1,4 +1,5 @@
 from modules.base import DTMFModule
+import i18n
 import os
 import time
 
@@ -25,7 +26,7 @@ class WeatherModule(DTMFModule):
             cache_file = self.config.config.get('Weather', 'cache_file', fallback='data/cache/weather_cache.json')
             cache_duration = self.config.config.getint('Weather', 'cache_duration', fallback=900)
 
-            url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang=el"
+            url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang={i18n.get_translator().openweather_language()}"
 
             cache_valid = False
             forecast = ""
@@ -35,7 +36,10 @@ class WeatherModule(DTMFModule):
                 with open(cache_file, "r", encoding="utf-8") as f:
                     cache_data = json.load(f)
                     timestamp = cache_data.get("timestamp", 0)
-                    if time.time() - timestamp < cache_duration:
+                    # The cached text is already spoken-form, so it is only valid
+                    # for the language it was written in (older caches are Greek)
+                    cache_language = cache_data.get("language", "el")
+                    if cache_language == self._current_language() and time.time() - timestamp < cache_duration:
                         forecast = cache_data.get("forecast", "")
                         cache_valid = True
 
@@ -60,25 +64,27 @@ class WeatherModule(DTMFModule):
                         beaufort += 1
 
                     # Construct forecast message
-                    forecast = (
-                        f"Ο καιρός στην περιοχή {city} είναι {description}, "
-                        f"με θερμοκρασία {temp} βαθμούς Κελσίου, "
-                        f"υγρασία {humidity} τοις εκατό, "
-                        f"και ανέμους {beaufort} μποφόρ."
+                    forecast = self.t(
+                        "weather.report",
+                        city=city, description=description, temp=temp,
+                        humidity=humidity, beaufort=beaufort
                     )
 
                     # Save to cache
                     with open(cache_file, "w", encoding="utf-8") as f:
-                        json.dump({"forecast": forecast, "timestamp": time.time()}, f)
+                        json.dump({"forecast": forecast, "timestamp": time.time(), "language": self._current_language()}, f)
                 else:
                     self.logger.warning(f"Failed to fetch weather: {response.status_code}")
-                    forecast = "Δεν μπόρεσα να ανακτήσω τα δεδομένα καιρού."
+                    forecast = self.t("weather.fetch_failed")
 
             self.logger.info(f"Speaking weather: {forecast}")
             self.repeater.speak_with_piper(forecast)
 
         except Exception as e:
             self.logger.error(f"Error during weather playback: {e}")
+
+    def _current_language(self):
+        return i18n.get_translator().language
 
     def can_execute(self):
         if self.repeater.ai_mode_running:

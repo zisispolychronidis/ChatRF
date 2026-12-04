@@ -10,6 +10,7 @@ import re
 from pytz import timezone, utc
 from skyfield.api import EarthSatellite, Topos, load, Loader
 from modules.base import DTMFModule
+import i18n
 
 
 class SatellitePassModule(DTMFModule):
@@ -42,7 +43,7 @@ class SatellitePassModule(DTMFModule):
     
     def play_satellite_pass(self):
         """Calculate and announce satellite passes"""
-        self.repeater.speak_with_piper("Αναζήτηση δορυφορικών διελεύσεων.")
+        self.repeater.speak_with_piper(self.t("satellite_pass.searching"))
 
         try:
             # Observer position
@@ -148,7 +149,7 @@ class SatellitePassModule(DTMFModule):
                     self.logger.error(f"Error finding events for {sat.name}: {e}")
 
             if not passes:
-                spoken = "Δεν βρέθηκαν επικείμενες διελεύσεις δορυφόρων."
+                spoken = self.t("satellite_pass.none")
             else:
                 # Sort and limit
                 passes.sort(key=lambda x: x[1])
@@ -158,18 +159,10 @@ class SatellitePassModule(DTMFModule):
 
                 for name, dt in passes[:3]:
                     clean_name = re.sub(r'\([^)]*\)', '', name)
-                    hour = dt.hour % 12
-                    minute = dt.minute
-                    hour_str = self.config.GREEK_HOUR_NAMES.get(hour, str(hour))
-                    minute_str = f"{minute}" if minute != 0 else "ακριβώς"
-                    if minute != 0:
-                        time_phrase = f"{hour_str} και {minute_str}"
-                    else:
-                        time_phrase = f"{hour_str} ακριβώς"
-                    
-                    spoken_parts.append(f"{clean_name}: {time_phrase}")
+                    time_phrase = i18n.get_translator().spoken_clock(dt.hour, dt.minute)
+                    spoken_parts.append(self.t("satellite_pass.pass_item", name=clean_name, time=time_phrase))
 
-                spoken = "Οι επόμενες διελεύσεις είναι: " + ", ".join(spoken_parts) + " ώρα Ελλάδος."
+                spoken = self.t("satellite_pass.upcoming", passes=", ".join(spoken_parts))
 
             self.logger.info(f"Speaking satellite passes: {spoken}")
             self.repeater.speak_with_piper(spoken)

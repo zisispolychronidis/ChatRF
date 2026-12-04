@@ -9,6 +9,8 @@ import logging
 from abc import ABC, abstractmethod
 import threading
 
+import i18n
+
 
 class BaseChatRFModule(ABC):
     """
@@ -36,6 +38,21 @@ class BaseChatRFModule(ABC):
         self.repeater = repeater
         self.config = repeater.config
         self.logger = logging.getLogger(f"Module.{self.name}")
+    
+    def t(self, key, **kwargs):
+        """
+        Localized text for anything the module says through Piper.
+        
+        Strings live in locales/<language>.json (or in an extra file such as
+        locales/en.mymodule.json) instead of in the module's code:
+        
+            self.repeater.speak_with_piper(self.t("mymodule.greeting", name="Zisis"))
+        
+        Placeholders like {name} are filled from keyword arguments. Use
+        count=<n> for plural entries. A missing key falls back to English,
+        then to the optional default= argument.
+        """
+        return i18n.t(key, **kwargs)
     
     def initialize(self):
         """

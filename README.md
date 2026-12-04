@@ -98,8 +98,9 @@ Ham radio has always been about innovation, but repeaters have barely changed si
 
 ## 🌍 Language Support
 
-- Default language: Greek.
-- Easy to customize for any spoken language.
+- Built-in languages: Greek (default) and English.
+- Can be customized for any spoken language.
+- Choose the language in `config/settings/config.ini`.
 - AI responses are phrased for maximum intelligibility over radio.
 
 ---

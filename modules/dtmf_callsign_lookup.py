@@ -52,7 +52,7 @@ class CallsignLookupModule(DTMFModule):
             callsign_text = self.repeater.extract_callsign_from_text(raw_transcription)
             
             if not callsign_text:
-                message = "Δεν κατάλαβα το διακριτικό. Παρακαλώ δοκιμάστε ξανά."
+                message = self.t("callsign_lookup.not_understood")
             else:
                 # Look up in database
                 info = self.repeater.lookup_callsign_in_db(callsign_text)
@@ -60,12 +60,12 @@ class CallsignLookupModule(DTMFModule):
                     name = f"{info['name']}".strip()
                     city = info['city']
                     country = info['country']
-                    message = (
-                        f"Το διακριτικό {' '.join(callsign_text)} ανήκει στον {name} "
-                        f"από {city}, {country}."
+                    message = self.t(
+                        "callsign_lookup.found",
+                        callsign=' '.join(callsign_text), name=name, city=city, country=country
                     )
                 else:
-                    message = f"Δεν βρέθηκε το διακριτικό {' '.join(callsign_text)}."
+                    message = self.t("callsign_lookup.not_found", callsign=' '.join(callsign_text))
 
             self.logger.info(f"Speaking lookup result: {message}")
             self.repeater.speak_with_piper(message)
@@ -77,7 +77,7 @@ class CallsignLookupModule(DTMFModule):
         except Exception as e:
             self.logger.error(f"Error during callsign lookup: {e}")
             # Play error message
-            error_msg = "Σφάλμα κατά την αναζήτηση διακριτικού."
+            error_msg = self.t("callsign_lookup.error")
             self.repeater.speak_with_piper(error_msg)
     
     def can_execute(self):

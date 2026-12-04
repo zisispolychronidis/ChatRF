@@ -7,6 +7,7 @@ This module plays a random fun fact from a text file when DTMF command '4' is pr
 import os
 import random
 from modules.base import DTMFModule
+import i18n
 
 
 class FunFactModule(DTMFModule):
@@ -31,7 +32,8 @@ class FunFactModule(DTMFModule):
         """
         Called when module is loaded.
         """
-        self.fact_file = self.config.FUN_FACTS_FILE
+        # Prefer a language-specific file (fun_facts.en.txt) next to the configured one
+        self.fact_file = i18n.get_translator().localized_path(self.config.FUN_FACTS_FILE)
         
         # Check if the fact file exists
         if not os.path.exists(self.fact_file):
@@ -91,7 +93,7 @@ class FunFactModule(DTMFModule):
             
             if fact:
                 self.logger.info(f"Speaking fun fact: {fact}")
-                self.repeater.speak_with_piper(f"Fun fact: {fact}")
+                self.repeater.speak_with_piper(self.t("fun_fact.speak", fact=fact))
             else:
                 self.logger.warning("No fact available to play")
                 
