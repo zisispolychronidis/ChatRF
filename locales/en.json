@@ -1,0 +1,133 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "repeater": {
+    "rate_limit": {
+      "one": "Please wait {count} second.",
+      "other": "Please wait {count} seconds."
+    }
+  },
+  "time": {
+    "hours": [
+      "twelve",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "eleven"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "clock_exact": "{hour} o'clock",
+    "clock_minutes": "{hour} {minute}",
+    "minute_under_ten": "oh {minute}",
+    "date": "Today is {month} {day}, {year}.",
+    "announcement": "The time is {time}. {date}"
+  },
+  "phonetic": {
+    "A": "alpha",
+    "B": "bravo",
+    "C": "charlie",
+    "D": "delta",
+    "E": "echo",
+    "F": "foxtrot",
+    "G": "golf",
+    "H": "hotel",
+    "I": "india",
+    "J": "juliett",
+    "K": "kilo",
+    "L": "lima",
+    "M": "mike",
+    "N": "november",
+    "O": "oscar",
+    "P": "papa",
+    "Q": "quebec",
+    "R": "romeo",
+    "S": "sierra",
+    "T": "tango",
+    "U": "uniform",
+    "V": "victor",
+    "W": "whiskey",
+    "X": "x-ray",
+    "Y": "yankee",
+    "Z": "zulu"
+  },
+  "weather": {
+    "report": "The weather in {city} is {description}, with a temperature of {temp} degrees Celsius, humidity {humidity} percent, and wind force {beaufort} on the Beaufort scale.",
+    "fetch_failed": "I could not retrieve the weather data."
+  },
+  "band_conditions": {
+    "report": "The solar flux index is {sfi}, the K index is {kindex}, the sunspot number is {sunspots}, and the X-ray flux is {xray}. Signal noise: {noise}. HF conditions {time_phrase}: {band_phrase}.",
+    "day": "during the day",
+    "night": "during the night",
+    "band_item": "{band}: {condition}",
+    "bands": {
+      "80m-40m": "80 and 40 meters",
+      "30m-20m": "30 and 20 meters",
+      "17m-15m": "17 and 15 meters",
+      "12m-10m": "12 and 10 meters"
+    },
+    "conditions": {
+      "Good": "good",
+      "Fair": "fair",
+      "Poor": "poor"
+    },
+    "phenomena": {
+      "vhf-aurora": "VHF Aurora",
+      "E-Skip": "Sporadic E"
+    },
+    "locations": {
+      "northern_hemi": "in the northern hemisphere",
+      "europe": "in Europe on 2 meters",
+      "north_america": "in North America on 2 meters",
+      "europe_6m": "in Europe on 6 meters",
+      "europe_4m": "in Europe on 4 meters"
+    },
+    "band_open": "Band open",
+    "vhf_item": "{name} {location}: {status}",
+    "vhf_report": "VHF phenomena: {phenomena}."
+  },
+  "callsign_lookup": {
+    "not_understood": "I did not catch the callsign. Please try again.",
+    "found": "The callsign {callsign} belongs to {name} from {city}, {country}.",
+    "not_found": "The callsign {callsign} was not found.",
+    "error": "Error while looking up the callsign."
+  },
+  "satellite_pass": {
+    "searching": "Searching for satellite passes.",
+    "none": "No upcoming satellite passes were found.",
+    "pass_item": "{name}: {time}",
+    "upcoming": "The next passes are: {passes}, local time."
+  },
+  "fun_fact": {
+    "speak": "Fun fact: {fact}"
+  },
+  "aimode": {
+    "timeout": "Sorry, it took me too long to answer. Please try again.",
+    "connection_error": "Sorry, I cannot connect to the server. Please contact the administrator.",
+    "request_error": "Sorry, an error occurred while communicating with the server.",
+    "incomplete": "Sorry, I could not complete the answer.",
+    "context_cleared": "The conversation history has been cleared. We can start a new conversation.",
+    "context_empty": "We have no conversation history yet. This is our first message.",
+    "context_status": "We have exchanged {user_msgs} messages from you and {ai_msgs} replies from me in this conversation."
+  }
+}
