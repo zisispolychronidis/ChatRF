@@ -279,23 +279,6 @@ class RepeaterConfig:
             '9': "----.", '0': "-----"
         }
         
-        # Greek hour names. Kept for third-party modules that may still use it.
-        self.GREEK_HOUR_NAMES = {
-            1: "μία",
-            2: "δύο",
-            3: "τρεις",
-            4: "τέσσερις",
-            5: "πέντε",
-            6: "έξι",
-            7: "επτά",
-            8: "οκτώ",
-            9: "εννέα",
-            10: "δέκα",
-            11: "έντεκα",
-            12: "δώδεκα",
-            0: "δώδεκα"
-        }
-        
         # Piper TTS Settings
         self.PIPER_MODEL_PATH = self.config.get('Piper', 'model_path', fallback='models/el_GR-joy-medium.onnx')
         self.PIPER_TEMP_AUDIO = self.config.get('Piper', 'temp_audio', fallback='audio/temp/piper_temp.wav')
@@ -320,13 +303,13 @@ class RepeaterConfig:
         if not self.TLE_URLS:
             self.TLE_URLS = [
                 "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle",
-                "https://celestrak.org/NORAD/elements/gp.php?GROUP=noaa&FORMAT=tle",
+                "https://celestrak.org/NORAD/elements/gp.php?GROUP=weatherFORMAT=tle",
                 "https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle"
             ]
         
         # Satellites to track
         satellites_str = self.config.get('Satellite', 'satellites', 
-                                        fallback='ISS (ZARYA), NOAA 15, NOAA 19, RADFXSAT (FOX-1B), SAUDISAT 1C (SO-50)')
+                                        fallback='ISS (ZARYA), METEOR-M2 3, METEOR-M2 4, SAUDISAT 1C (SO-50)')
         self.SATELLITES_TO_TRACK = [s.strip() for s in satellites_str.split(',')]
         
         # Callsign database
@@ -346,32 +329,7 @@ class RepeaterConfig:
         # Database paths
         self.FUN_FACTS_FILE = self.config.get('Database', 'fun_facts_file',
                                              fallback='data/databases/fun_facts.txt')
-        
-        # Phonetic and number maps
-        self.PHONETIC_MAP = {
-            # English
-            "alpha": "A", "bravo": "B", "charlie": "C", "delta": "D", "echo": "E", "foxtrot": "F",
-            "golf": "G", "hotel": "H", "india": "I", "juliett": "J", "kilo": "K", "lima": "L",
-            "mike": "M", "november": "N", "oscar": "O", "papa": "P", "quebec": "Q", "romeo": "R",
-            "sierra": "S", "tango": "T", "uniform": "U", "victor": "V", "whiskey": "W",
-            "x-ray": "X", "yankee": "Y", "zulu": "Z",
-            # Greek/phonetic variants
-            "ΣΙΕΡΑ": "S", "ΒΙΚΤΩΡ": "V", "ΜΑΪΚ": "M", "ΤΑΝΓΚΟ": "T", "ΛΙΜΑ": "L", "ΝΟΒΕΜΠΕΡ": "N",
-            "ΟΣΚΑΡ": "O", "ΠΑΠΑ": "P", "ΚΙΛΟ": "K", "ΤΖΟΥΛΙΕΤ": "J", "ΓΚΟΛΦ": "G", "ΕΚΟ": "E",
-            "ΝΤΕΛΤΑ": "D", "ΓΙΑΝΚΙ": "Y", "ΖΟΥΛΟΥ": "Z"
-        }
 
-        self.GREEK_NUMBER_MAP = {
-            "μηδέν": "0", "ένα": "1", "δύο": "2", "τρία": "3", "τέσσερα": "4",
-            "πέντε": "5", "έξι": "6", "επτά": "7", "οκτώ": "8", "εννέα": "9",
-            "μία": "1", "δυο": "2", "τρεις": "3", "τεσσερα": "4", "εννιά": "9"
-        }
-        
-        self.ENGLISH_NUMBER_MAP = {
-            "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
-            "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9"
-        }
-    
     def _create_default_config(self, config_file):
         """Create a default config.ini file"""
         default_config = configparser.ConfigParser()
@@ -432,9 +390,9 @@ class RepeaterConfig:
         
         default_config['Satellite'] = {
             'tle_cache_file': 'data/cache/tle_cache.txt',
-            'satellites': 'ISS (ZARYA), NOAA 15, NOAA 19, RADFXSAT (FOX-1B), SAUDISAT 1C (SO-50)',
+            'satellites': 'ISS (ZARYA), METEOR-M2 3, METEOR-M2 4, SAUDISAT 1C (SO-50)',
             'tle_url1': 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle',
-            'tle_url2': 'https://celestrak.org/NORAD/elements/gp.php?GROUP=noaa&FORMAT=tle',
+            'tle_url2': 'https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&FORMAT=tle',
             'tle_url3': 'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle'
         }
         
