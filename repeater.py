@@ -15,7 +15,7 @@ from logging.handlers import RotatingFileHandler
 from module_loader import ModuleManager
 import i18n
 from pathlib import Path
-from piper import PiperVoice
+from piper_tts import PiperVoice
 from dtmf import detect_dtmf
 from pydub import AudioSegment
 from threading import Event

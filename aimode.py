@@ -20,7 +20,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from faster_whisper import WhisperModel
 from contextlib import contextmanager
-from piper import PiperVoice
+from piper_tts import PiperVoice
 from ai_tool_manager import AIToolManager
 import i18n
 # Detect platform
