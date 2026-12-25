@@ -7,12 +7,12 @@
 **ChatRF** is a modular Python-based ham radio repeater system enhanced with an embedded conversational AI assistant.
 Designed for amateur radio enthusiasts, this project integrates real-time AI interaction, audio signal processing, DTMF command handling, weather updates, satellite tracking, callsign lookups, and more, all through standard RF equipment and a local computer (e.g., Raspberry Pi).
 
-### 📚 Table of Contents
+### Table of Contents
 
 - [What is ChatRF?](#-what-is-chatrf)
 - [Core Features](#-core-features)
-  - [Repeater System](#-repeater-system)
-  - [AI Assistant ("AI Mode")](#-ai-assistant-ai-mode)
+  - [Repeater System](#repeater-system)
+  - [AI Assistant ("AI Mode")](#ai-assistant-ai-mode)
 - [DTMF Command Menu](#-dtmf-command-menu)
 - [Installation & Setup](#-installation--setup)
 - [Contributions](#-contributions)
@@ -29,7 +29,7 @@ ChatRF is a software controller for repeater systems that:
 - Offers conversational responses using a **local** LLM (default: `gemma3` via Ollama).
 - Serves as a flexible framework for ham-related features accessible by voice.
 
-### ❓ Why ChatRF?
+### Why ChatRF?
 
 Ham radio has always been about innovation, but repeaters have barely changed since the 90s. ChatRF brings smart interaction to the airwaves, letting hams access real-time information, converse with an LLM, and explore modular features entirely over RF, without the internet.
 
@@ -37,12 +37,12 @@ Ham radio has always been about innovation, but repeaters have barely changed si
 
 ## 🎯 Core Features
 
-### ✅ Repeater System
+### Repeater System
 - Detects and forwards incoming transmissions with changeable silence detection.
 - Periodic Morse code ID.
 - Interacts via DTMF for feature control.
 
-### 🤖 AI Assistant ("AI Mode")
+### AI Assistant ("AI Mode")
 - Records and transcribes voice using `faster-whisper`.
 - Generates replies with a local LLM using Ollama.
 - Runs entirely offline — no internet required once set up.
@@ -51,14 +51,14 @@ Ham radio has always been about innovation, but repeaters have barely changed si
 - Automatically exits on timeout.
 - Custom system prompt optimized for ham radio conversations.
 
-### 🌐 Other Modules
+### Other Modules
 - **Callsign Lookup**: Translates phonetic alphabet input into callsigns, then checks against the RadioID database.
 - **Satellite Tracking**: Uses Skyfield + TLEs to report upcoming satellite passes.
 - **HF Band Conditions**: Pulls solar/propagation info from hamqsl.com.
 - **Weather Reports**: Via OpenWeatherMap API.
 - **Voice Output**: All responses spoken using `piper-tts`.
 
-### 🪄 Launch Arguments
+### Launch Arguments
 - `--no-audio-repeat`: Disable audio repeating (monitor mode only)
 - `--no-roger`: Disable roger beep at end of transmission
 - `--no-cw-id`: Disable periodic CW callsign identification
@@ -119,7 +119,7 @@ Also, if you end up using this for your own ham radio station, I'd love to see i
 
 ---
 
-### 📡 Developed by SV2TMT, Zisis Polychronidis
+### Developed by SV2TMT, Zisis Polychronidis
 
 This is part of an ongoing exploration of merging cutting-edge AI with classic ham radio principles.  
 **Made by young hams, for the future of amateur radio.**
